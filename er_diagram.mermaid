@@ -1,0 +1,114 @@
+erDiagram
+    TEAMS ||--o{ TEAM_PLAYERS : has
+    PLAYERS ||--o{ TEAM_PLAYERS : plays_for
+
+    VENUES ||--o{ MATCHES : hosted_at
+    TOURNAMENTS ||--o{ MATCHES : includes
+    TEAMS ||--o{ MATCHES : team1_or_team2
+
+    MATCHES ||--o{ INNINGS : has
+    INNINGS ||--o{ DELIVERIES : contains
+    INNINGS ||--o{ BATTING_SCORECARD : has
+    INNINGS ||--o{ BOWLING_SCORECARD : has
+
+    PLAYERS ||--o{ DELIVERIES : bats_bowls_fields
+    PLAYERS ||--o{ BATTING_SCORECARD : bats_in
+    PLAYERS ||--o{ BOWLING_SCORECARD : bowls_in
+    PLAYERS ||--o{ PLAYER_CAREER_STATS : accumulates
+
+    TOURNAMENTS ||--o{ POINTS_TABLE : has
+    TEAMS ||--o{ POINTS_TABLE : ranked_in
+
+    TEAMS {
+        int TeamId PK
+        string Name
+        string LogoUrl
+    }
+    PLAYERS {
+        int PlayerId PK
+        int UserId FK "nullable"
+        string Name
+        string BattingStyle
+        string BowlingStyle
+    }
+    TEAM_PLAYERS {
+        int TeamId FK
+        int PlayerId FK
+        int JerseyNo
+        bool IsCaptain
+        bool IsWicketKeeper
+    }
+    VENUES {
+        int VenueId PK
+        string Name
+        string City
+        float Latitude
+        float Longitude
+    }
+    TOURNAMENTS {
+        int TournamentId PK
+        string Name
+        date StartDate
+        date EndDate
+    }
+    MATCHES {
+        int MatchId PK
+        int TournamentId FK "nullable"
+        int VenueId FK
+        int Team1Id FK
+        int Team2Id FK
+        int OversLimit
+        string Status
+        int WinnerTeamId
+    }
+    INNINGS {
+        int InningsId PK
+        int MatchId FK
+        int InningsNumber
+        int BattingTeamId FK
+        int BowlingTeamId FK
+        int TotalRuns
+        int TotalWickets
+        float TotalOvers
+    }
+    DELIVERIES {
+        int DeliveryId PK
+        int InningsId FK
+        int OverNumber
+        int BallNumber
+        int BatsmanId FK
+        int BowlerId FK
+        int RunsScored
+        string ExtraType
+        bool IsWicket
+        bool IsDeleted
+    }
+    BATTING_SCORECARD {
+        int InningsId FK
+        int PlayerId FK
+        int RunsScored
+        int BallsFaced
+        bool IsOut
+        string DismissalType
+    }
+    BOWLING_SCORECARD {
+        int InningsId FK
+        int PlayerId FK
+        float OversBowled
+        int RunsConceded
+        int Wickets
+        float Economy
+    }
+    PLAYER_CAREER_STATS {
+        int PlayerId FK
+        int MatchesPlayed
+        int RunsTotal
+        int WicketsTotal
+    }
+    POINTS_TABLE {
+        int TournamentId FK
+        int TeamId FK
+        int Played
+        int Won
+        int Points
+    }

@@ -1,0 +1,50 @@
+# .NET / C#
+**/bin/
+**/obj/
+backend/publish/
+backend/publish_new/
+*.user
+*.suo
+.vs/
+**/logs/
+**/license_store.json
+
+# ASP.NET Core local & production secrets
+**/appsettings.Development.json
+**/appsettings.Production.json
+**/appsettings.Local.json
+
+# Node.js / Next.js
+**/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+.pnp
+.pnp.*
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment variables (keep example template)
+.env*
+!.env.example
+!.env.docker.example
+
+# Logs & PM2
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+pm2-*.log
+
+# Database backups, archives, certs & OS/personal files
+*.bak
+*.rar
+*.zip
+*.mdf
+*.ldf
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+desktop.ini
+CRIC_PULSE_INTERVIEW_PREP.txt

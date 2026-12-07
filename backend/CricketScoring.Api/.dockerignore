@@ -1,0 +1,12 @@
+bin/
+obj/
+publish/
+publish_new/
+logs/
+license_store.json
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Local.json
+*.user
+*.suo
+.vs/

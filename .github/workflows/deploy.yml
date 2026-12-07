@@ -1,0 +1,75 @@
+name: CricPulse CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-verify:
+    name: CI — Build & Verify (.NET 9, Next.js 16, Docker)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore & Build .NET 9 Web API
+        run: |
+          dotnet restore backend/CricketScoring.Api/CricketScoring.Api.csproj
+          dotnet build backend/CricketScoring.Api/CricketScoring.Api.csproj -c Release --no-restore
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install & Build Next.js 16 Frontend
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: /api
+          NEXT_PUBLIC_HUB_URL: /hubs/scoring
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Verify Docker Images Build
+        env:
+          MSSQL_SA_PASSWORD: ci_dummy_password_for_compose_validation
+          JWT_SECRET: ci_dummy_jwt_secret_at_least_32_characters_long
+        run: |
+          docker compose -f docker-compose.yml config -q
+          docker compose -f docker-compose.yml build api frontend
+
+  deploy:
+    name: CD — Deploy to Ubuntu Cloud VPS
+    needs: build-and-verify
+    runs-on: ubuntu-latest
+    # Set GitHub Repository Variable ENABLE_AUTO_DEPLOY=true once your Cloud VPS secrets are configured
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_AUTO_DEPLOY == 'true'
+
+    steps:
+      - name: Deploy via SSH & Docker Compose
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+            cd ${{ vars.VPS_APP_DIR || '/opt/cricpulse' }}
+            git pull origin main
+            docker compose up -d --build
+            docker image prune -f
